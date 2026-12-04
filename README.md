@@ -1,10 +1,14 @@
 # DSA database
 
+**[下载官方月包（80 个 Parquet ZIP 文件）](https://github.com/wzzzzw123/DSA-database/releases/tag/monthly-aggregates-2026-12-04)**
+
+打开 Release 后，在 **Assets** 中选择对应月份的 ZIP。
+
 本项目记录欧盟委员会《数字服务法》（DSA）透明度数据库的公开历史归档。记录单位是一条在线平台提交的**内容审核理由说明**（Statement of Reasons，SoR）。一条说明可以关联多种限制措施。数据涵盖处置动作、平台填写的法律或服务条款依据、违规类别、内容属性、适用地区、线索来源和自动化使用情况。[欧盟委员会数据说明](https://transparency.dsa.ec.europa.eu/page/documentation)
 
 ## 官方汇总月包
 
-[2026-12-04 月包快照](https://github.com/wzzzzw123/DSA-database/releases/tag/monthly-aggregates-2026-12-04)收录欧盟委员会提供的 Parquet 压缩包。[月包清单](monthly-aggregate-manifest.json)列出 **2023 年 9 月至 2026 年 12 月**的 40 个月份。记录按天汇总、按月打包，首尾月份可能是部分月份。快照的实际附件以 Release 为准。
+本快照收录欧盟委员会提供的 Simple 和 Complete Parquet 月包。[月包清单](monthly-aggregate-manifest.json)列出 **2023 年 9 月至 2026 年 12 月**的 40 个月份。记录按天汇总、按月打包，首尾月份可能是部分月份。
 
 | 版本 | 月包数 | 压缩体积 | 统计维度 |
 |---|---:|---:|---|
@@ -13,11 +17,11 @@
 
 每行的 `count` 是指定维度组合对应的审核理由说明数量。按月研究时，可以按平台、月份和研究所需的其他维度加总 `count`。这两类月包保存汇总计数，38 个逐条明细字段见下文。清单中的字节数为目录核对时的服务器响应值，月包更新后大小可能变化。[官方汇总数据说明](https://dsa.pages.code.europa.eu/transparency-database/dsa-tdb/data_sources.html#aggregated-data)
 
-## 数据内容与时间范围
+## 历史明细归档索引
 
 - **快照范围**为 2023-09-25 至 2026-12-02，按归档提交日计算，首尾均包含。目录核对日期为 2026-12-04（北京时间）。
 - [归档清单](archive-manifest.json)有 **1,165 个连续日期**，对应官方目录约 **442.64 亿条** SoR。官网标示的 ZIP 大小按二进制单位换算后合计约 **2.590 TB**。条数为目录所列提交记录数。
-- 目标数据为所有平台的 **Full CSV** 每日压缩归档。每个日期只列官方全平台数据一份。官方另外提供单平台文件、Light CSV、全平台 Full Parquet 和汇总文件。[官方下载入口](https://transparency.dsa.ec.europa.eu/explore-data/download)
+- 历史明细索引对应所有平台的 **Full CSV** 每日压缩归档。每个日期只列官方全平台数据一份。官方另外提供单平台文件、Light CSV、全平台 Full Parquet 和汇总文件。[官方下载入口](https://transparency.dsa.ec.europa.eu/explore-data/download)
 - 归档清单逐日提供日期、官网列出的条数、估算压缩大小、官方下载地址和官方 SHA-1 文件地址。**清单表示源站覆盖，仓库的二进制存储状态以实际上传的 Releases 附件为准。**
 - 欧盟委员会公开保留每日归档和汇总文件五年。Research API 的审核记录查询窗口为滚动最近六个月。官方下载入口可以直接获取较早的归档。[数据保留政策](https://transparency.dsa.ec.europa.eu/page/data-retention-policy) · [Research API](https://transparency.dsa.ec.europa.eu/page/research-api)
 
