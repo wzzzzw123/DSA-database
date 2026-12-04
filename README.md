@@ -5,7 +5,7 @@
 ## 数据内容与时间范围
 
 - **快照范围**为 2023-09-25 至 2026-12-02，按归档提交日计算，首尾均包含。目录核对日期为 2026-12-04（北京时间）。
-- [归档清单](archive-manifest.json)有 **1,165 个连续日期**，对应官方目录约 **442.64 亿条** SoR。官网标示的 ZIP 大小相加约 **2.416 TB**。条数为目录所列提交记录数。
+- [归档清单](archive-manifest.json)有 **1,165 个连续日期**，对应官方目录约 **442.64 亿条** SoR。官网标示的 ZIP 大小按二进制单位换算后合计约 **2.590 TB**。条数为目录所列提交记录数。
 - 目标数据为所有平台的 **Full CSV** 每日压缩归档。每个日期只列官方全平台数据一份。官方另外提供单平台文件、Light CSV、全平台 Full Parquet 和汇总文件。[官方下载入口](https://transparency.dsa.ec.europa.eu/explore-data/download)
 - 归档清单逐日提供日期、官网列出的条数、估算压缩大小、官方下载地址和官方 SHA-1 文件地址。**清单表示源站覆盖，仓库的二进制存储状态以实际上传的 Releases 附件为准。**
 - 欧盟委员会公开保留每日归档和汇总文件五年。Research API 的审核记录查询窗口为滚动最近六个月。官方下载入口可以直接获取较早的归档。[数据保留政策](https://transparency.dsa.ec.europa.eu/page/data-retention-policy) · [Research API](https://transparency.dsa.ec.europa.eu/page/research-api)
