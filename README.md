@@ -4,8 +4,6 @@
 
 打开 Release 后，在 **Assets** 中选择对应月份的 ZIP。
 
-**[月活用户数据与 Excel](data/amar/README.md)** 已补充论文 8 家平台的 AMAR，以及 YouTube、TikTok、X 的 108 行分国报告期数据。
-
 **2026-12-04 下载核查**确认 80 个汇总月包全部通过官方校验值和 GitHub 附件校验，实际覆盖 2023-09-25 至 2026-12-02。官方日包目录已更新到 2026-12-03。Simple 与 Complete 在 10 个日期的计数存在差异，详细条数与核查边界见[下载核查报告](data/audit/README.md)。仓库目前保存的逐条 Full 明细文件数量为 0。
 
 本项目记录欧盟委员会《数字服务法》（DSA）透明度数据库的公开历史归档。记录单位是一条在线平台提交的**内容审核理由说明**（Statement of Reasons，SoR）。一条说明可以关联多种限制措施。数据涵盖处置动作、平台填写的法律或服务条款依据、违规类别、内容属性、适用地区、线索来源和自动化使用情况。[欧盟委员会数据说明](https://transparency.dsa.ec.europa.eu/page/documentation)
@@ -20,6 +18,111 @@
 | Complete | 40 | 约 3.14 GB | 上述维度，以及适用地区、语言、内容创建日期、措施生效日期、限制时长等 |
 
 每行的 `count` 是指定维度组合对应的审核理由说明数量。按月研究时，可以按平台、月份和研究所需的其他维度加总 `count`。这两类月包保存汇总计数，38 个逐条明细字段见下文。清单中的字节数为目录核对时的服务器响应值，月包更新后大小可能变化。[官方汇总数据说明](https://dsa.pages.code.europa.eu/transparency-database/dsa-tdb/data_sources.html#aggregated-data)
+
+## Windows 和 macOS 使用 Parquet 月包
+
+文件格式的正确拼写是 **Parquet**，扩展名为 `.parquet`。月包 ZIP 解压后可能包含多层文件夹和多份 Parquet 分片，一份月包的数据分散在这些分片中。下面的示例递归读取文件夹内所有分片，用 DuckDB 查看字段、预览数据，并生成可用 Excel 打开的月度统计 CSV。[DuckDB Parquet 文档](https://duckdb.org/docs/stable/data/parquet/overview)
+
+### 1. 下载并解压数据
+
+1. 从上方 Release 的 Assets 下载一个月份的 Simple 或 Complete ZIP。在桌面新建 `DSA-parquet` 文件夹，并在里面新建 `data` 子文件夹。
+2. Windows 在 ZIP 上点击右键，选择“全部解压缩”，将解压内容放入 `DSA-parquet/data`。macOS 双击 ZIP 后，将解压得到的文件夹移入 `DSA-parquet/data`。保留原来的子文件夹结构。
+3. 首次使用可选体积较小的 `aggregated-simple-2023-09-01-parquet.zip`。确认 `data` 内有 `.parquet` 文件。
+
+同一研究中选择一种版本。Simple 和 Complete 都包含同一批申报的汇总，放在一起加总会重复计算。读取多个月份时，将同一版本、互不重叠月份的解压内容放入 `data`，并保留各月目录。只保留每个月包的一份解压副本。
+
+### 2. 安装 Python 与 DuckDB
+
+先从 Python 官网安装 Python 3.11 或更新版本。以下命令创建独立环境，并直接使用其中的 Python 安装 DuckDB。[Python 下载](https://www.python.org/downloads/) · [Python 虚拟环境说明](https://docs.python.org/3/library/venv.html) · [DuckDB Python 文档](https://duckdb.org/docs/stable/clients/python/overview)
+
+**Windows（PowerShell）**
+
+在文件资源管理器中打开 `DSA-parquet` 文件夹，在地址栏输入 `powershell` 并回车，然后依次运行。
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install duckdb
+```
+
+如果系统提示找不到 `py`，可以先运行 `python --version`。确认显示 Python 3.11 或更新版本后，将第一条命令改为 `python -m venv .venv`。
+
+**macOS（终端 Terminal）**
+
+打开“终端”，进入桌面上创建的文件夹，再依次运行。如果文件夹放在其他位置，将第一行替换为它的实际路径，含空格的路径加双引号。
+
+```bash
+cd ~/Desktop/DSA-parquet
+python3 -m venv .venv
+.venv/bin/python -m pip install duckdb
+```
+
+### 3. 查看字段并导出月度统计
+
+将下列代码保存为 `DSA-parquet` 文件夹里的 `read_parquet.py`。Windows 可以用记事本另存为 UTF-8，文件类型选“所有文件”。macOS 可用文本编辑，先选择“格式 → 制作纯文本”。文件名的结尾应为 `.py`。
+
+```python
+from pathlib import Path
+import duckdb
+
+data_dir = Path(__file__).resolve().parent / "data"
+files = sorted(
+    str(path) for path in data_dir.rglob("*.parquet") if path.is_file()
+)
+if not files:
+    raise SystemExit(f"未找到 Parquet 文件，请先将月包解压到 {data_dir}")
+
+connection = duckdb.connect()
+connection.read_parquet(files, union_by_name=True).create_view("sors")
+
+print("读取的 Parquet 分片数量", len(files))
+print("字段名称与类型")
+connection.sql("DESCRIBE sors").show(max_rows=200)
+
+print("前 10 行示例")
+connection.sql("""
+    SELECT platform_name, created_at, category, count
+    FROM sors
+    LIMIT 10
+""").show()
+
+monthly = connection.sql("""
+    SELECT
+        platform_name,
+        strftime(CAST(created_at AS TIMESTAMP), '%Y-%m') AS month,
+        SUM(count) AS sor_count
+    FROM sors
+    GROUP BY platform_name, month
+    ORDER BY platform_name, month
+""")
+monthly.show()
+output = data_dir.parent / "platform_monthly.csv"
+monthly.write_csv(str(output), header=True)
+print("统计结果已保存", output)
+connection.close()
+```
+
+在第 2 步使用的 PowerShell 或终端中运行对应命令。
+
+| 系统 | 运行命令 |
+|---|---|
+| Windows PowerShell | `.\.venv\Scripts\python.exe read_parquet.py` |
+| macOS Terminal | `.venv/bin/python read_parquet.py` |
+
+运行后会显示字段、前 10 行和平台月度统计，并在 `DSA-parquet` 文件夹生成 `platform_monthly.csv`。这个 CSV 可以直接用 Excel 打开，列为 `platform_name`（平台）、`month`（月份）、`sor_count`（申报量）。[DuckDB Parquet 读取说明](https://duckdb.org/docs/stable/data/parquet/overview)
+
+每一行 Parquet 汇总记录的权重是 `count`。研究申报量时使用 `SUM(count)`。`COUNT(*)` 得到的是汇总行数。`created_at` 在月包中已按天取整，月份来自该字段。首尾月份可以只有部分日期，具体范围见本页下载核查说明。
+
+月包属于汇总数据，Full CSV 字段表介绍的是逐条明细。可用列以程序显示的 `DESCRIBE sors` 结果为准。修改示例中的 SQL 即可按现有字段筛选平台、日期或类别，再汇总导出。
+
+### 4. 常见问题
+
+| 情况 | 处理方法 |
+|---|---|
+| `No module named duckdb` | 用第 2 步同一个虚拟环境中的 Python 重新运行安装命令，并用第 3 步的对应命令运行脚本。 |
+| 提示未找到 Parquet 文件 | 确认 ZIP 已解压，且 `.parquet` 文件位于脚本旁边的 `data` 或其子文件夹内。 |
+| 程序显示某列不存在 | 先查看字段列表，再将 SQL 中的列名改为当前文件实际提供的列名。 |
+| 多月结果重复 | 检查是否混入了 Simple 与 Complete、同一月包的重复副本或已合并过的数据。 |
+| Complete 月包读取较慢或内存不足 | 先处理一个月，查询中选择需要的列并加筛选条件，再逐月生成统计结果。 |
 
 ## 历史明细归档索引
 
