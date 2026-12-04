@@ -8153,5 +8153,12 @@
     "approximate_zip_bytes": 2630667469,
     "csv_zip_url": "https://transparency.dsa.ec.europa.eu/explore-data/download-file/264182/full",
     "sha1_url": "https://transparency.dsa.ec.europa.eu/explore-data/download-file/264182/sha1"
+  },
+  {
+    "date": "2026-12-03",
+    "statements": 35767050,
+    "approximate_zip_bytes": 2576980378,
+    "csv_zip_url": "https://transparency.dsa.ec.europa.eu/explore-data/download-file/264580/full",
+    "sha1_url": "https://transparency.dsa.ec.europa.eu/explore-data/download-file/264580/sha1"
   }
 ]
