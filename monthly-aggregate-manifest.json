@@ -1,0 +1,642 @@
+[
+  {
+    "version": "simple",
+    "month": "2023-09",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2023-09-01-parquet.zip",
+    "filename": "aggregated-simple-2023-09-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2023-09-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 59947
+  },
+  {
+    "version": "complete",
+    "month": "2023-09",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2023-09-01-parquet.zip",
+    "filename": "aggregated-complete-2023-09-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2023-09-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 4828601
+  },
+  {
+    "version": "simple",
+    "month": "2023-10",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2023-10-01-parquet.zip",
+    "filename": "aggregated-simple-2023-10-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2023-10-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 304217
+  },
+  {
+    "version": "complete",
+    "month": "2023-10",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2023-10-01-parquet.zip",
+    "filename": "aggregated-complete-2023-10-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2023-10-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 37986089
+  },
+  {
+    "version": "simple",
+    "month": "2023-11",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2023-11-01-parquet.zip",
+    "filename": "aggregated-simple-2023-11-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2023-11-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 301528
+  },
+  {
+    "version": "complete",
+    "month": "2023-11",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2023-11-01-parquet.zip",
+    "filename": "aggregated-complete-2023-11-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2023-11-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 68800036
+  },
+  {
+    "version": "simple",
+    "month": "2023-12",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2023-12-01-parquet.zip",
+    "filename": "aggregated-simple-2023-12-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2023-12-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 307288
+  },
+  {
+    "version": "complete",
+    "month": "2023-12",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2023-12-01-parquet.zip",
+    "filename": "aggregated-complete-2023-12-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2023-12-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 116842525
+  },
+  {
+    "version": "simple",
+    "month": "2024-01",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-01-01-parquet.zip",
+    "filename": "aggregated-simple-2024-01-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-01-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 311498
+  },
+  {
+    "version": "complete",
+    "month": "2024-01",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-01-01-parquet.zip",
+    "filename": "aggregated-complete-2024-01-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-01-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 177268420
+  },
+  {
+    "version": "simple",
+    "month": "2024-02",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-02-01-parquet.zip",
+    "filename": "aggregated-simple-2024-02-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-02-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 305872
+  },
+  {
+    "version": "complete",
+    "month": "2024-02",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-02-01-parquet.zip",
+    "filename": "aggregated-complete-2024-02-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-02-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 151336450
+  },
+  {
+    "version": "simple",
+    "month": "2024-03",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-03-01-parquet.zip",
+    "filename": "aggregated-simple-2024-03-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-03-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 341237
+  },
+  {
+    "version": "complete",
+    "month": "2024-03",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-03-01-parquet.zip",
+    "filename": "aggregated-complete-2024-03-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-03-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 137143136
+  },
+  {
+    "version": "simple",
+    "month": "2024-04",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-04-01-parquet.zip",
+    "filename": "aggregated-simple-2024-04-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-04-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 336074
+  },
+  {
+    "version": "complete",
+    "month": "2024-04",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-04-01-parquet.zip",
+    "filename": "aggregated-complete-2024-04-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-04-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 155134970
+  },
+  {
+    "version": "simple",
+    "month": "2024-05",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-05-01-parquet.zip",
+    "filename": "aggregated-simple-2024-05-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-05-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 353598
+  },
+  {
+    "version": "complete",
+    "month": "2024-05",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-05-01-parquet.zip",
+    "filename": "aggregated-complete-2024-05-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-05-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 124760404
+  },
+  {
+    "version": "simple",
+    "month": "2024-06",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-06-01-parquet.zip",
+    "filename": "aggregated-simple-2024-06-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-06-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 346446
+  },
+  {
+    "version": "complete",
+    "month": "2024-06",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-06-01-parquet.zip",
+    "filename": "aggregated-complete-2024-06-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-06-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 67688616
+  },
+  {
+    "version": "simple",
+    "month": "2024-07",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-07-01-parquet.zip",
+    "filename": "aggregated-simple-2024-07-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-07-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 388852
+  },
+  {
+    "version": "complete",
+    "month": "2024-07",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-07-01-parquet.zip",
+    "filename": "aggregated-complete-2024-07-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-07-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 54772166
+  },
+  {
+    "version": "simple",
+    "month": "2024-08",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-08-01-parquet.zip",
+    "filename": "aggregated-simple-2024-08-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-08-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 420620
+  },
+  {
+    "version": "complete",
+    "month": "2024-08",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-08-01-parquet.zip",
+    "filename": "aggregated-complete-2024-08-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-08-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 64148603
+  },
+  {
+    "version": "simple",
+    "month": "2024-09",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-09-01-parquet.zip",
+    "filename": "aggregated-simple-2024-09-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-09-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 450947
+  },
+  {
+    "version": "complete",
+    "month": "2024-09",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-09-01-parquet.zip",
+    "filename": "aggregated-complete-2024-09-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-09-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 60282987
+  },
+  {
+    "version": "simple",
+    "month": "2024-10",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-10-01-parquet.zip",
+    "filename": "aggregated-simple-2024-10-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-10-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 498637
+  },
+  {
+    "version": "complete",
+    "month": "2024-10",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-10-01-parquet.zip",
+    "filename": "aggregated-complete-2024-10-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-10-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 52024321
+  },
+  {
+    "version": "simple",
+    "month": "2024-11",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-11-01-parquet.zip",
+    "filename": "aggregated-simple-2024-11-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-11-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 501335
+  },
+  {
+    "version": "complete",
+    "month": "2024-11",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-11-01-parquet.zip",
+    "filename": "aggregated-complete-2024-11-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-11-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 56148692
+  },
+  {
+    "version": "simple",
+    "month": "2024-12",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-12-01-parquet.zip",
+    "filename": "aggregated-simple-2024-12-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2024-12-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 522506
+  },
+  {
+    "version": "complete",
+    "month": "2024-12",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-12-01-parquet.zip",
+    "filename": "aggregated-complete-2024-12-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2024-12-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 56671768
+  },
+  {
+    "version": "simple",
+    "month": "2025-01",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-01-01-parquet.zip",
+    "filename": "aggregated-simple-2025-01-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-01-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 558366
+  },
+  {
+    "version": "complete",
+    "month": "2025-01",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-01-01-parquet.zip",
+    "filename": "aggregated-complete-2025-01-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-01-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 55528140
+  },
+  {
+    "version": "simple",
+    "month": "2025-02",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-02-01-parquet.zip",
+    "filename": "aggregated-simple-2025-02-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-02-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 546842
+  },
+  {
+    "version": "complete",
+    "month": "2025-02",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-02-01-parquet.zip",
+    "filename": "aggregated-complete-2025-02-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-02-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 54588305
+  },
+  {
+    "version": "simple",
+    "month": "2025-03",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-03-01-parquet.zip",
+    "filename": "aggregated-simple-2025-03-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-03-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 604274
+  },
+  {
+    "version": "complete",
+    "month": "2025-03",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-03-01-parquet.zip",
+    "filename": "aggregated-complete-2025-03-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-03-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 62793293
+  },
+  {
+    "version": "simple",
+    "month": "2025-04",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-04-01-parquet.zip",
+    "filename": "aggregated-simple-2025-04-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-04-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 624198
+  },
+  {
+    "version": "complete",
+    "month": "2025-04",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-04-01-parquet.zip",
+    "filename": "aggregated-complete-2025-04-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-04-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 56945100
+  },
+  {
+    "version": "simple",
+    "month": "2025-05",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-05-01-parquet.zip",
+    "filename": "aggregated-simple-2025-05-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-05-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 630611
+  },
+  {
+    "version": "complete",
+    "month": "2025-05",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-05-01-parquet.zip",
+    "filename": "aggregated-complete-2025-05-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-05-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 58075170
+  },
+  {
+    "version": "simple",
+    "month": "2025-06",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-06-01-parquet.zip",
+    "filename": "aggregated-simple-2025-06-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-06-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 614389
+  },
+  {
+    "version": "complete",
+    "month": "2025-06",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-06-01-parquet.zip",
+    "filename": "aggregated-complete-2025-06-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-06-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 49641766
+  },
+  {
+    "version": "simple",
+    "month": "2025-07",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-07-01-parquet.zip",
+    "filename": "aggregated-simple-2025-07-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-07-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 723029
+  },
+  {
+    "version": "complete",
+    "month": "2025-07",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-07-01-parquet.zip",
+    "filename": "aggregated-complete-2025-07-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-07-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 55828409
+  },
+  {
+    "version": "simple",
+    "month": "2025-08",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-08-01-parquet.zip",
+    "filename": "aggregated-simple-2025-08-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-08-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 639287
+  },
+  {
+    "version": "complete",
+    "month": "2025-08",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-08-01-parquet.zip",
+    "filename": "aggregated-complete-2025-08-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-08-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 60762721
+  },
+  {
+    "version": "simple",
+    "month": "2025-09",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-09-01-parquet.zip",
+    "filename": "aggregated-simple-2025-09-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-09-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 586066
+  },
+  {
+    "version": "complete",
+    "month": "2025-09",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-09-01-parquet.zip",
+    "filename": "aggregated-complete-2025-09-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-09-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 60211964
+  },
+  {
+    "version": "simple",
+    "month": "2025-10",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-10-01-parquet.zip",
+    "filename": "aggregated-simple-2025-10-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-10-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 632279
+  },
+  {
+    "version": "complete",
+    "month": "2025-10",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-10-01-parquet.zip",
+    "filename": "aggregated-complete-2025-10-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-10-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 62362689
+  },
+  {
+    "version": "simple",
+    "month": "2025-11",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-11-01-parquet.zip",
+    "filename": "aggregated-simple-2025-11-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-11-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 613716
+  },
+  {
+    "version": "complete",
+    "month": "2025-11",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-11-01-parquet.zip",
+    "filename": "aggregated-complete-2025-11-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-11-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 58662979
+  },
+  {
+    "version": "simple",
+    "month": "2025-12",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-12-01-parquet.zip",
+    "filename": "aggregated-simple-2025-12-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2025-12-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 664612
+  },
+  {
+    "version": "complete",
+    "month": "2025-12",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-12-01-parquet.zip",
+    "filename": "aggregated-complete-2025-12-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2025-12-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 62645987
+  },
+  {
+    "version": "simple",
+    "month": "2026-01",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-01-01-parquet.zip",
+    "filename": "aggregated-simple-2026-01-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-01-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 1172790
+  },
+  {
+    "version": "complete",
+    "month": "2026-01",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-01-01-parquet.zip",
+    "filename": "aggregated-complete-2026-01-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-01-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 90331957
+  },
+  {
+    "version": "simple",
+    "month": "2026-02",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-02-01-parquet.zip",
+    "filename": "aggregated-simple-2026-02-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-02-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 731654
+  },
+  {
+    "version": "complete",
+    "month": "2026-02",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-02-01-parquet.zip",
+    "filename": "aggregated-complete-2026-02-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-02-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 62310869
+  },
+  {
+    "version": "simple",
+    "month": "2026-03",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-03-01-parquet.zip",
+    "filename": "aggregated-simple-2026-03-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-03-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 630025
+  },
+  {
+    "version": "complete",
+    "month": "2026-03",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-03-01-parquet.zip",
+    "filename": "aggregated-complete-2026-03-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-03-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 61584021
+  },
+  {
+    "version": "simple",
+    "month": "2026-04",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-04-01-parquet.zip",
+    "filename": "aggregated-simple-2026-04-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-04-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 840185
+  },
+  {
+    "version": "complete",
+    "month": "2026-04",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-04-01-parquet.zip",
+    "filename": "aggregated-complete-2026-04-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-04-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 67141052
+  },
+  {
+    "version": "simple",
+    "month": "2026-05",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-05-01-parquet.zip",
+    "filename": "aggregated-simple-2026-05-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-05-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 927844
+  },
+  {
+    "version": "complete",
+    "month": "2026-05",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-05-01-parquet.zip",
+    "filename": "aggregated-complete-2026-05-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-05-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 59696645
+  },
+  {
+    "version": "simple",
+    "month": "2026-06",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-06-01-parquet.zip",
+    "filename": "aggregated-simple-2026-06-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-06-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 551613
+  },
+  {
+    "version": "complete",
+    "month": "2026-06",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-06-01-parquet.zip",
+    "filename": "aggregated-complete-2026-06-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-06-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 72211290
+  },
+  {
+    "version": "simple",
+    "month": "2026-07",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-07-01-parquet.zip",
+    "filename": "aggregated-simple-2026-07-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-07-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 593092
+  },
+  {
+    "version": "complete",
+    "month": "2026-07",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-07-01-parquet.zip",
+    "filename": "aggregated-complete-2026-07-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-07-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 113451329
+  },
+  {
+    "version": "simple",
+    "month": "2026-08",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-08-01-parquet.zip",
+    "filename": "aggregated-simple-2026-08-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-08-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 592735
+  },
+  {
+    "version": "complete",
+    "month": "2026-08",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-08-01-parquet.zip",
+    "filename": "aggregated-complete-2026-08-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-08-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 128765760
+  },
+  {
+    "version": "simple",
+    "month": "2026-09",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-09-01-parquet.zip",
+    "filename": "aggregated-simple-2026-09-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-09-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 705240
+  },
+  {
+    "version": "complete",
+    "month": "2026-09",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-09-01-parquet.zip",
+    "filename": "aggregated-complete-2026-09-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-09-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 137186128
+  },
+  {
+    "version": "simple",
+    "month": "2026-10",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-10-01-parquet.zip",
+    "filename": "aggregated-simple-2026-10-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-10-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 887003
+  },
+  {
+    "version": "complete",
+    "month": "2026-10",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-10-01-parquet.zip",
+    "filename": "aggregated-complete-2026-10-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-10-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 110354655
+  },
+  {
+    "version": "simple",
+    "month": "2026-11",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-11-01-parquet.zip",
+    "filename": "aggregated-simple-2026-11-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-11-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 843331
+  },
+  {
+    "version": "complete",
+    "month": "2026-11",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-11-01-parquet.zip",
+    "filename": "aggregated-complete-2026-11-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-11-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 144819676
+  },
+  {
+    "version": "simple",
+    "month": "2026-12",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-12-01-parquet.zip",
+    "filename": "aggregated-simple-2026-12-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-simple-2026-12-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 65426
+  },
+  {
+    "version": "complete",
+    "month": "2026-12",
+    "url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-12-01-parquet.zip",
+    "filename": "aggregated-complete-2026-12-01-parquet.zip",
+    "sha1_url": "https://d3vax7phxnku8l.cloudfront.net/agg/pqt/data/tdb_data/global___full/aggregations/aggregated-complete-2026-12-01-parquet.zip.sha1",
+    "size_bytes_at_catalog_check": 11907606
+  }
+]
