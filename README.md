@@ -4,11 +4,11 @@
 
 打开 Release 后，在 **Assets** 中选择对应月份的 ZIP。
 
-使用说明与字段查询可直接跳转到 [Windows / macOS 使用方法](#windows-和-macos-使用-parquet-月包)、[字段字典与官方原文](#字段字典与官方原文)、[2025 年改版对照](#2025-年-7-月-1-日前后的字段与分类变化)。
+**阅读你下载的 Complete 月包时，先看 [107 列实际字段说明](#complete-column-guide) 和 [原始字段到月包列的对照](#月包字段为什么与官网原始字段不同)。** 另可查看 [Windows / macOS 使用方法](#windows-和-macos-使用-parquet-月包)、[字段字典与官方原文](#字段字典与官方原文)、[2025 年改版对照](#2025-年-7-月-1-日前后的字段与分类变化)。
 
 **2026-12-04 下载核查**确认 80 个汇总月包全部通过官方校验值和 GitHub 附件校验，实际覆盖 2023-09-25 至 2026-12-02。官方日包目录已更新到 2026-12-03。Simple 与 Complete 在 10 个日期的计数存在差异，详细条数与核查边界见[下载核查报告](data/audit/README.md)。仓库目前保存的逐条 Full 明细文件数量为 0。
 
-本项目记录欧盟委员会《数字服务法》（DSA）透明度数据库的公开历史归档。记录单位是一条在线平台提交的**内容审核理由说明**（Statement of Reasons，SoR）。一条说明可以关联多种限制措施。数据涵盖处置动作、平台填写的法律或服务条款依据、违规类别、内容属性、适用地区、线索来源和自动化使用情况。[欧盟委员会数据说明](https://transparency.dsa.ec.europa.eu/page/documentation)
+本项目记录欧盟委员会《数字服务法》（DSA）透明度数据库的公开历史归档。逐条 Full 数据以一份平台提交的**内容审核理由说明**（Statement of Reasons，SoR）为记录单位，一份说明可以关联多种限制措施。本仓库发布的汇总月包把相同特征的多份 SoR 合成一行，数量保存在 `count`。数据涵盖处置动作、平台填写的法律或服务条款依据、违规类别、内容属性、适用地区、线索来源和自动化使用情况。[欧盟委员会数据说明](https://transparency.dsa.ec.europa.eu/page/documentation) · [官方月包加工说明](https://dsa.pages.code.europa.eu/transparency-database/dsa-tdb/data_sources.html#aggregated-data)
 
 ## 官方汇总月包
 
@@ -19,7 +19,37 @@
 | Simple | 40 | 约 21.7 MB | 平台、提交日期、违规类别、处置措施、内容类型、自动化程度和线索来源等 |
 | Complete | 40 | 约 3.14 GB | 上述维度，以及适用地区、语言、内容创建日期、措施生效日期、限制时长等 |
 
-每行的 `count` 是指定维度组合对应的审核理由说明数量。按月研究时，可以按平台、月份和研究所需的其他维度加总 `count`。这两类月包保存汇总计数，38 个逐条明细字段见下文。清单中的字节数为目录核对时的服务器响应值，月包更新后大小可能变化。[官方汇总数据说明](https://dsa.pages.code.europa.eu/transparency-database/dsa-tdb/data_sources.html#aggregated-data)
+每行的 `count` 是指定维度组合对应的审核理由说明数量。按月研究时，可以按平台、月份和研究所需的其他维度加总 `count`。已核对的 Simple 月包有 31 列，Complete 月包有 107 列，具体见[月包实际字段表](#complete-column-guide)。后文另列逐条 Full CSV 的 38 个字段，用于追溯原始变量及加工关系。清单中的字节数为目录核对时的服务器响应值，月包更新后大小可能变化。[官方汇总数据说明](https://dsa.pages.code.europa.eu/transparency-database/dsa-tdb/data_sources.html#aggregated-data)
+
+## 月包字段为什么与官网原始字段不同
+
+2026-12-05 对已转换的 `part-00137-6b92d3e6-f786-4644-b11a-6765e40352db.c000.snappy.csv` 逐列核查，实际表头与本 README 的 **107 列 Complete 字段表在名称和顺序上全部一致**。查看字段时请先确认正在阅读哪一层说明。
+
+| 说明对象 | 记录单位及列的来源 | 在本页看哪里 |
+|---|---|---|
+| 你下载的 Complete 月包 | 一组具有相同特征的 SoR；包含布尔展开列和 `count`，已核对样本为 107 列 | [107 列实际字段表](#complete-column-guide) |
+| Simple 月包 | 按更少维度分组，已核对样本为 31 列 | [Simple / Complete 对照](#汇总月包的字段与逐条数据如何对应) |
+| 逐条 Full CSV | 每行一份 SoR，保留标识符和解释文本，所核对当前样本为 38 列 | [Full CSV 字段字典](#逐条-full-csv-的-38-个字段) |
+| 官网当前 API | 平台提交一份 SoR 的字段格式和当前 V2 选项 | [字段原文链接](#字段字典与官方原文)及[改版对照](#2025-年-7-月-1-日前后的字段与分类变化) |
+
+**原始字段到 107 列月包的对应关系如下。** 一些多选数组被拆成多个 TRUE/FALSE 标记列，自由文本未进入分组表，预处理另生成计数和时长。[官方加工原理](https://dsa.pages.code.europa.eu/transparency-database/dsa-tdb/data_sources.html#aggregated-data)
+
+| 官网 / Full 原字段 | 你的 Complete CSV 中对应的列 | 具体怎样理解 |
+|---|---|---|
+| `content_type` | 13 个 `CONTENT_TYPE_*` 列 | 多选内容类型展开，并增加部分其他类型的归一化标记，例如 `CONTENT_TYPE_PRODUCT=TRUE` 表示带商品标记。 |
+| `decision_visibility` | 7 个 `DECISION_VISIBILITY_*` 列 | 多选可见性措施展开，例如 `DECISION_VISIBILITY_CONTENT_DISABLED=TRUE` 表示禁用访问。 |
+| `category_addition` | 14 个 `STATEMENT_CATEGORY_*` 列 | 附加类别展开。主要类别另保存在单独的 `category` 列。 |
+| `category_specification` | 55 个 `KEYWORD_*` 列 | 细分关键词展开，例如版权标签 `KEYWORD_COPYRIGHT_INFRINGEMENT`。这些是历史词表对应的列。 |
+| `category`、`decision_ground`、`platform_name` 等 | 保留同名字段 | 单个类别、依据和平台名称等仍是普通值；各列解释见实际字段表。 |
+| `territorial_scope` | 同名字符串字段 | 国家数组变成组合字符串或归一化标签，例如 `FR`、`AT_FR_ES`、`EU`、`EEA`。 |
+| `created_at` 等日期 | 同名日期字段 | 月包将有关时间取整到天，字段精度应按实际文件解释。 |
+| 各类限制结束日与 `application_date` | 生成 `restriction_duration` | 按预处理规则计算限制天数；详细取值、缺失及口径说明见字段详解。 |
+| 组内 SoR 数量 | 生成 `count` | 表示这一行汇总了多少份申报；统计申报量时加总该列。 |
+| `uuid`、`platform_uid`、`decision_facts`、具体法律 / 条款解释及引用 URL 等 | 汇总月包未保留这些逐条字段 | 需要这些信息时查逐条 Full 数据。 |
+
+107 列由 **18 个普通及加工字段 + 13 个内容类型标记 + 7 个可见性标记 + 14 个附加类别标记 + 55 个关键词标记**构成。18 个字段依次为 `account_type`、`decision_monetary`、`decision_provision`、`decision_account`、`platform_name`、`category`、`decision_ground`、`territorial_scope`、`automated_decision`、`automated_detection`、`source_type`、`incompatible_content_illegal`、`content_language`、`application_date`、`created_at`、`content_date`、`restriction_duration`、`count`。[官方展开映射](https://dsa.pages.code.europa.eu/transparency-database/dsa-tdb/dsa_tdb.types.html#dsa_tdb.types.columns_to_explode)
+
+你这份文件对应 **2024 年 4 月**。官网当前 API 介绍的是 **2025-07-01 起的 V2 词表**，例如当前 16 个主类别和去重后 69 个关键词。比较时应将文件时期、原始版本和预处理布局一起核对。V2 新增的代码不能直接推定为这个历史分片中存在的同名列。[官方版本对应表](https://transparency.dsa.ec.europa.eu/page/api-documentation#changelog)
 
 ## Windows 和 macOS 使用 Parquet 月包
 
