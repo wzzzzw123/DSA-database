@@ -138,7 +138,185 @@ connection.close()
 
 字段与词表核对日期为 **2026-12-05**。“官网原文”列可直接打开对应字段的完整英文说明，中文列为本仓库整理的解释与格式要求。枚举代码保留原样，英文选项名称按官网列示。这里分别说明逐条 Full CSV、提交 API，以及本仓库实际下载的汇总月包。
 
+按需要查看 [手中 Complete 月包的 107 列](#complete-column-guide)、[38 个 Full 字段的逐项详解](#full-field-guide)、[常用统计公式](#field-metrics)。
+
 官方说明的两个关键短句是 “This is a required field and tells us the basis on which the decision was taken.”（决定依据）和 “Leave blank for indefinite.”（限制结束日期）。逐字段完整上下文见对应链接。[决定依据原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#decision-grounds-%28decision_ground%29) · [结束日期原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#end-date-of-account-restriction-%28end_date_account_restriction%29)
+
+### 先读懂你手中的 Complete 月包
+
+这部分直接对应你已转换的 `part-00126` 和 `part-00137` 两个 2024 年 4 月分片。两个文件合起来是 **338,393 行汇总记录、107 列，对应 15,016,203 份 SoR**。以下实际数值只用于帮助理解字段，范围为这两个分片。整月统计需合并当月所有分片。
+
+#### 一行记录怎样读
+
+下面来自 `part-00126` 的实际记录。该行 `count=197`，表示这 197 份申报在本月包保留的所有分组字段上相同。
+
+| 实际字段和值 | 这行记录表达的内容 |
+|---|---|
+| `platform_name=Amazon` | 这些说明由 Amazon 提交。 |
+| `category=STATEMENT_CATEGORY_INTELLECTUAL_PROPERTY_INFRINGEMENTS` | 平台选择的主类别为知识产权侵权。 |
+| `decision_ground=DECISION_GROUND_INCOMPATIBLE_CONTENT` | 平台在申报中以违反平台条款作为处理依据。 |
+| `incompatible_content_illegal=Yes` | 平台同时认为内容也涉嫌违法，可与“依据字段”合起来分析。 |
+| `CONTENT_TYPE_PRODUCT=TRUE` | 受处理对象带有商品类型标记。 |
+| `DECISION_VISIBILITY_CONTENT_DISABLED=TRUE` | 采取禁用内容访问的措施。 |
+| `territorial_scope=FR` | 限制适用于法国。 |
+| `source_type=SOURCE_ARTICLE_16` | 线索来自按 DSA 第 16 条提交的通知。 |
+| `automated_detection=Yes` | 平台也报告在识别内容时使用了自动化手段。通知来源与是否使用自动化是不同维度。 |
+| `automated_decision=AUTOMATED_DECISION_FULLY` | 作出决定的过程为全自动。 |
+| `content_date=2024-04-25` | 平台填报的内容创建日。 |
+| `application_date=2024-04-25` | 平台填报的措施生效日。 |
+| `created_at=2024-04-27` | SoR 在数据库创建的日期，较生效日晚两天。 |
+| `count=197` | 该行代表 197 份申报，统计时将这 197 作为权重。 |
+
+这一行同时有“条款依据”和“认为违法”的信息。依据、类别、关键词和具体措施各自回答不同问题。类别是平台填写的内容分类，具体法律或条款引用需在逐条 Full 数据中查阅。[依据与违法重叠说明](https://transparency.dsa.ec.europa.eu/page/documentation#14.-overlap-between-tos-incompatibility-and-illegality) · [汇总字段加工说明](https://dsa.pages.code.europa.eu/transparency-database/dsa-tdb/data_sources.html#aggregated-data)
+
+#### `TRUE`、`FALSE`、`Yes`、`No`、空白和 `count`
+
+| 表格中看到的值 | 如何解释 | 统计时如何处理 |
+|---|---|---|
+| `TRUE` | 对这个展开后的标签进行了标记，例如“商品”或“禁用访问”。 | 求该标签的申报量时，筛选 TRUE 并加总 count。 |
+| `FALSE` | 该展开标签在预处理结果中未被标记。 | 结合原字段的可选性和预处理补缺规则解释；可选数组未填报时也可能表现为全 FALSE。 |
+| `Yes` / `No` | 某个原始是非字段的报告值，例如自动发现或条款与违法重叠。 | 先核对字段类型。多个版本文件合并时统一布尔值与字符串。 |
+| 空白 / NULL | 字段没有提供值，可能是可选未填、条件不适用，或没有提供限制结束日。 | 按具体字段定义处理，并报告缺失情况。 |
+| `0` | 对数值字段是零；对个别导出标记需核对是否为 FALSE 编码。 | restriction_duration 为 0 可能表示开始和结束在同一天。 |
+| `count=197` | 一行对应的 197 份 SoR。 | 申报量用 SUM(count)，汇总行数用 COUNT(*)，两者分别命名。 |
+
+布尔标签通常来自多选数组。同一份 SoR 可以同时是“视频”和“文本”，也可以同时带多个关键词。因此，各标签的申报量相加可能超过总体申报量。`STATEMENT_CATEGORY_*` 列来自 `category_addition`，主类别单独保存在 `category`。[官方展开映射](https://dsa.pages.code.europa.eu/transparency-database/dsa-tdb/dsa_tdb.types.html#dsa_tdb.types.columns_to_explode) · [预处理补缺设置](https://dsa.pages.code.europa.eu/transparency-database/dsa-tdb/dsa_tdb.types.html#dsa_tdb.types.AggregationConfig)
+
+<a id="complete-column-guide"></a>
+
+#### 107 列分别表示什么，以及样本里实际有什么值
+
+以下按实际文件列顺序逐列列出。类型为 Parquet 读取时的类型；常见值后的数量，以及“空白对应申报量”，均按 `count` 加总。这里的空白数量覆盖两个分片的全部记录，部分字段只在特定处理情形下适用。`VARCHAR` 为字符串，`BOOLEAN` 为布尔值，`TIMESTAMP` 为日期时间，整数类型表示数值。[月包定义](https://dsa.pages.code.europa.eu/transparency-database/dsa-tdb/data_sources.html#aggregated-data)
+
+| 实际列名 | 业务含义 | 实际类型 | 两个分片中的常见值与对应申报量 | 空白对应申报量 | 读取与分析说明 / 官网 |
+|---|---|---|---|---|---|
+| `account_type` | 受影响账号为商业账号或私人账号。 | VARCHAR | `空白` → 14,977,171 份<br>`ACCOUNT_TYPE_BUSINESS` → 38,168 份<br>`ACCOUNT_TYPE_PRIVATE` → 864 份 | 14,977,171 | 描述受影响账号的性质，空白须结合该记录是否涉及账号解释。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#account-type-%28account_type%29) |
+| `decision_monetary` | 暂停、终止款项支付，或其他支付限制。 | VARCHAR | `空白` → 15,015,658 份<br>`DECISION_MONETARY_TERMINATION` → 353 份<br>`DECISION_MONETARY_SUSPENSION` → 192 份 | 15,015,658 |  [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#monetary-payments-suspension%2C-termination-or-other-restriction-%28decision_monetary%29) |
+| `decision_provision` | 部分或全部暂停、终止服务提供。 | VARCHAR | `空白` → 15,008,511 份<br>`DECISION_PROVISION_PARTIAL_SUSPENSION` → 4,919 份<br>`DECISION_PROVISION_TOTAL_TERMINATION` → 1,964 份 | 15,008,511 |  [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#decision-about-the-provisioning-of-the-service-%28decision_provision%29) |
+| `decision_account` | 暂停或终止账号。 | VARCHAR | `空白` → 14,949,376 份<br>`DECISION_ACCOUNT_TERMINATED` → 44,165 份<br>`DECISION_ACCOUNT_SUSPENDED` → 22,662 份 | 14,949,376 |  [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#decision-about-the-account%27s-status-%28decision_account%29) |
+| `platform_name` | 提交这份 SoR 的平台公开名称；跨期研究需核对改名与别名。 | VARCHAR | `Google Shopping` → 14,283,847 份<br>`Facebook` → 157,096 份<br>`Pinterest` → 137,074 份 | 0 |  [API 返回说明](https://transparency.dsa.ec.europa.eu/page/api-documentation#the-response) · [官方导出代码](https://github.com/digital-services-act/transparency-database/blob/main/app/Exports/StatementExportTrait.php) |
+| `category` | 主要内容类别；V1、V2 词表与改版关系见后文。 | VARCHAR | `STATEMENT_CATEGORY_SCOPE_OF_PLATFORM_SERVICE` → 14,563,078 份<br>`STATEMENT_CATEGORY_UNSAFE_AND_ILLEGAL_PRODUCTS` → 147,442 份<br>`STATEMENT_CATEGORY_PORNOGRAPHY_OR_SEXUALIZED_CONTENT` → 120,760 份 | 0 |  [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-%28category%29) |
+| `decision_ground` | 平台申报的决定依据，取值为涉嫌违法或与平台条款不相容。 | VARCHAR | `DECISION_GROUND_INCOMPATIBLE_CONTENT` → 15,012,540 份<br>`DECISION_GROUND_ILLEGAL_CONTENT` → 3,663 份 | 0 | 申报依据为违法或条款；具体法源、条款内容需逐条文本。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#decision-grounds-%28decision_ground%29) |
+| `territorial_scope` | 限制措施适用的地区；月包中进一步转换成字符串或特殊地区标签。 | VARCHAR | `EEA` → 14,724,168 份<br>`EEA_no_IS` → 95,063 份<br>`ES` → 61,641 份 | 0 | 限制适用范围；字符串可能是国家组合或 EU/EEA 特殊标签。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#territorial-scope-%28territorial_scope%29) |
+| `automated_decision` | 决定为全自动、部分自动或非自动；与自动发现分别记录。 | VARCHAR | `AUTOMATED_DECISION_FULLY` → 9,693,231 份<br>`AUTOMATED_DECISION_NOT_AUTOMATED` → 4,866,300 份<br>`AUTOMATED_DECISION_PARTIALLY` → 456,672 份 | 0 | 决定阶段的自动化程度；全自动、部分自动、非自动分别统计。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#automated-decision-%28automated_decision%29) |
+| `automated_detection` | 是否通过自动化手段发现相关内容。 | VARCHAR | `Yes` → 14,720,142 份<br>`No` → 296,061 份 | 0 | 识别阶段是否使用自动化；与最终决定自动化程度分开统计。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#automated-detection-%28automated_detection%29) |
+| `source_type` | 促成调查或处理的线索来源，包括通知、可信举报者、平台主动发现等。 | VARCHAR | `SOURCE_VOLUNTARY` → 15,003,447 份<br>`SOURCE_TYPE_OTHER_NOTIFICATION` → 8,446 份<br>`SOURCE_ARTICLE_16` → 4,310 份 | 0 |  [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#information-source-%28source_type%29) |
+| `incompatible_content_illegal` | 在以条款为依据时，平台是否还认为内容违法；空白表示未报告，研究中应保留缺失状态。 | VARCHAR | `空白` → 14,853,554 份<br>`No` → 147,428 份<br>`Yes` → 15,221 份 | 14,853,554 | 可选字段；先报告条款依据记录中的填写率，再分析 Yes/No。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#incompatible-content-illegal-%28incompatible_content_illegal%29) |
+| `content_language` | 内容语言，例如 EN 英语、DE 德语、FR 法语；语言代码与国家代码分开解释。 | VARCHAR | `EN` → 4,884,503 份<br>`DE` → 4,773,144 份<br>`IT` → 1,173,487 份 | 1,126,103 |  [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#content-language-%28content_language%29) |
+| `application_date` | 限制措施开始生效的日期。 | TIMESTAMP | `2024-04-22` → 619,583 份<br>`2024-04-19` → 597,278 份<br>`2024-04-24` → 580,188 份 | 0 | 按措施生效月研究时从该字段取月份。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#application-date-%28application_date%29) |
+| `created_at` | SoR 在数据库创建的时间；月包按天取整，归档提交日与措施生效日应分别使用。 | TIMESTAMP | `2024-04-27` → 1,063,250 份<br>`2024-04-22` → 889,534 份<br>`2024-04-17` → 837,704 份 | 0 | 月包归档月份对应数据库创建时间，已按天取整。 [API 返回说明](https://transparency.dsa.ec.europa.eu/page/api-documentation#the-response) · [官方导出代码](https://github.com/digital-services-act/transparency-database/blob/main/app/Exports/StatementExportTrait.php) |
+| `content_date` | 内容上传、发布或开始被平台托管的日期。 | TIMESTAMP | `2021-10-22` → 840,319 份<br>`2024-03-20` → 822,043 份<br>`2024-03-05` → 675,205 份 | 0 | 内容可早于申报月多年，需核对最早日期及平台填报习惯。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#content-date-%28content_date%29) |
+| `CONTENT_TYPE_APP` | 受处理对象包含应用程序标记。 | BOOLEAN | `FALSE` → 15,015,991 份<br>`TRUE` → 212 份 | 0 | 可与其他内容类型同时为 TRUE；额外归一化类型见下方内容类型说明。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#content-type-%28content_type%29) |
+| `CONTENT_TYPE_AUDIO` | 受处理对象包含音频标记。 | BOOLEAN | `FALSE` → 15,014,905 份<br>`TRUE` → 1,298 份 | 0 | 可与其他内容类型同时为 TRUE；额外归一化类型见下方内容类型说明。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#content-type-%28content_type%29) |
+| `CONTENT_TYPE_IMAGE` | 受处理对象包含图片标记。 | BOOLEAN | `FALSE` → 14,504,506 份<br>`TRUE` → 511,697 份 | 0 | 可与其他内容类型同时为 TRUE；额外归一化类型见下方内容类型说明。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#content-type-%28content_type%29) |
+| `CONTENT_TYPE_PRODUCT` | 受处理对象包含商品标记。 | BOOLEAN | `TRUE` → 14,060,200 份<br>`FALSE` → 956,003 份 | 0 | 可与其他内容类型同时为 TRUE；额外归一化类型见下方内容类型说明。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#content-type-%28content_type%29) |
+| `CONTENT_TYPE_SYNTHETIC_MEDIA` | 受处理对象包含合成媒体标记。 | BOOLEAN | `FALSE` → 14,945,333 份<br>`TRUE` → 70,870 份 | 0 | 可与其他内容类型同时为 TRUE；额外归一化类型见下方内容类型说明。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#content-type-%28content_type%29) |
+| `CONTENT_TYPE_TEXT` | 受处理对象包含文本标记。 | BOOLEAN | `FALSE` → 14,587,543 份<br>`TRUE` → 428,660 份 | 0 | 可与其他内容类型同时为 TRUE；额外归一化类型见下方内容类型说明。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#content-type-%28content_type%29) |
+| `CONTENT_TYPE_VIDEO` | 受处理对象包含视频标记。 | BOOLEAN | `FALSE` → 14,946,557 份<br>`TRUE` → 69,646 份 | 0 | 可与其他内容类型同时为 TRUE；额外归一化类型见下方内容类型说明。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#content-type-%28content_type%29) |
+| `CONTENT_TYPE_OTHER` | 受处理对象包含其他类型标记。 | BOOLEAN | `FALSE` → 14,759,573 份<br>`TRUE` → 256,630 份 | 0 | 可与其他内容类型同时为 TRUE；额外归一化类型见下方内容类型说明。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#content-type-%28content_type%29) |
+| `CONTENT_TYPE_LINK` | 受处理对象包含链接标记。 | BOOLEAN | `FALSE` → 14,879,622 份<br>`TRUE` → 136,581 份 | 0 | 可与其他内容类型同时为 TRUE；额外归一化类型见下方内容类型说明。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#content-type-%28content_type%29) |
+| `CONTENT_TYPE_ACCOUNT` | 受处理对象包含账号标记。 | BOOLEAN | `FALSE` → 14,949,769 份<br>`TRUE` → 66,434 份 | 0 | 可与其他内容类型同时为 TRUE；额外归一化类型见下方内容类型说明。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#content-type-%28content_type%29) |
+| `CONTENT_TYPE_AD` | 受处理对象包含广告标记。 | BOOLEAN | `FALSE` → 14,964,241 份<br>`TRUE` → 51,962 份 | 0 | 可与其他内容类型同时为 TRUE；额外归一化类型见下方内容类型说明。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#content-type-%28content_type%29) |
+| `CONTENT_TYPE_STICKER` | 受处理对象包含贴纸标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | 可与其他内容类型同时为 TRUE；额外归一化类型见下方内容类型说明。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#content-type-%28content_type%29) |
+| `CONTENT_TYPE_HASHTAG` | 受处理对象包含话题标签标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | 可与其他内容类型同时为 TRUE；额外归一化类型见下方内容类型说明。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#content-type-%28content_type%29) |
+| `DECISION_VISIBILITY_CONTENT_REMOVED` | 采取移除内容措施的标记。 | BOOLEAN | `FALSE` → 14,672,046 份<br>`TRUE` → 344,157 份 | 0 | 同一份申报可有多项措施，统计本措施时筛选 TRUE 并加总 count。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#decision-visibility-%28decision_visibility%29) |
+| `DECISION_VISIBILITY_CONTENT_DISABLED` | 采取禁用内容访问措施的标记。 | BOOLEAN | `TRUE` → 14,431,513 份<br>`FALSE` → 584,690 份 | 0 | 同一份申报可有多项措施，统计本措施时筛选 TRUE 并加总 count。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#decision-visibility-%28decision_visibility%29) |
+| `DECISION_VISIBILITY_CONTENT_DEMOTED` | 采取降低排序或可见性措施的标记。 | BOOLEAN | `FALSE` → 14,947,116 份<br>`TRUE` → 69,087 份 | 0 | 同一份申报可有多项措施，统计本措施时筛选 TRUE 并加总 count。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#decision-visibility-%28decision_visibility%29) |
+| `DECISION_VISIBILITY_CONTENT_AGE_RESTRICTED` | 采取限制特定年龄访问措施的标记。 | BOOLEAN | `FALSE` → 15,007,554 份<br>`TRUE` → 8,649 份 | 0 | 同一份申报可有多项措施，统计本措施时筛选 TRUE 并加总 count。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#decision-visibility-%28decision_visibility%29) |
+| `DECISION_VISIBILITY_CONTENT_INTERACTION_RESTRICTED` | 采取限制与内容互动措施的标记。 | BOOLEAN | `FALSE` → 15,016,009 份<br>`TRUE` → 194 份 | 0 | 同一份申报可有多项措施，统计本措施时筛选 TRUE 并加总 count。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#decision-visibility-%28decision_visibility%29) |
+| `DECISION_VISIBILITY_CONTENT_LABELLED` | 采取添加标签或提示措施的标记。 | BOOLEAN | `FALSE` → 15,014,916 份<br>`TRUE` → 1,287 份 | 0 | 同一份申报可有多项措施，统计本措施时筛选 TRUE 并加总 count。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#decision-visibility-%28decision_visibility%29) |
+| `DECISION_VISIBILITY_OTHER` | 采取其他可见性限制措施的标记。 | BOOLEAN | `FALSE` → 14,926,352 份<br>`TRUE` → 89,851 份 | 0 | 同一份申报可有多项措施，统计本措施时筛选 TRUE 并加总 count。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#decision-visibility-%28decision_visibility%29) |
+| `STATEMENT_CATEGORY_ANIMAL_WELFARE` | 附加类别带有“动物福利”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | 由附加类别展开，主类别另外查看 category；可选未填可导致全 FALSE。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#additional-categories-%28category_addition%29) |
+| `STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS` | 附加类别带有“数据保护与隐私违规”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | 由附加类别展开，主类别另外查看 category；可选未填可导致全 FALSE。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#additional-categories-%28category_addition%29) |
+| `STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH` | 附加类别带有“违法或有害言论”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | 由附加类别展开，主类别另外查看 category；可选未填可导致全 FALSE。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#additional-categories-%28category_addition%29) |
+| `STATEMENT_CATEGORY_INTELLECTUAL_PROPERTY_INFRINGEMENTS` | 附加类别带有“知识产权侵权”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | 由附加类别展开，主类别另外查看 category；可选未填可导致全 FALSE。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#additional-categories-%28category_addition%29) |
+| `STATEMENT_CATEGORY_NEGATIVE_EFFECTS_ON_CIVIC_DISCOURSE_OR_ELECTIONS` | 附加类别带有“对公共讨论或选举的负面影响”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | 由附加类别展开，主类别另外查看 category；可选未填可导致全 FALSE。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#additional-categories-%28category_addition%29) |
+| `STATEMENT_CATEGORY_NON_CONSENSUAL_BEHAVIOUR` | 附加类别带有“未经同意的行为”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | 由附加类别展开，主类别另外查看 category；可选未填可导致全 FALSE。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#additional-categories-%28category_addition%29) |
+| `STATEMENT_CATEGORY_PORNOGRAPHY_OR_SEXUALIZED_CONTENT` | 附加类别带有“色情或性化内容”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | 由附加类别展开，主类别另外查看 category；可选未填可导致全 FALSE。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#additional-categories-%28category_addition%29) |
+| `STATEMENT_CATEGORY_PROTECTION_OF_MINORS` | 附加类别带有“未成年人保护”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | 由附加类别展开，主类别另外查看 category；可选未填可导致全 FALSE。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#additional-categories-%28category_addition%29) |
+| `STATEMENT_CATEGORY_RISK_FOR_PUBLIC_SECURITY` | 附加类别带有“公共安全风险”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | 由附加类别展开，主类别另外查看 category；可选未填可导致全 FALSE。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#additional-categories-%28category_addition%29) |
+| `STATEMENT_CATEGORY_SCAMS_AND_FRAUD` | 附加类别带有“诈骗或欺诈”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | 由附加类别展开，主类别另外查看 category；可选未填可导致全 FALSE。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#additional-categories-%28category_addition%29) |
+| `STATEMENT_CATEGORY_SELF_HARM` | 附加类别带有“自我伤害”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | 由附加类别展开，主类别另外查看 category；可选未填可导致全 FALSE。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#additional-categories-%28category_addition%29) |
+| `STATEMENT_CATEGORY_SCOPE_OF_PLATFORM_SERVICE` | 附加类别带有“平台服务范围”标记。 | BOOLEAN | `FALSE` → 15,016,200 份<br>`TRUE` → 3 份 | 0 | 由附加类别展开，主类别另外查看 category；可选未填可导致全 FALSE。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#additional-categories-%28category_addition%29) |
+| `STATEMENT_CATEGORY_UNSAFE_AND_ILLEGAL_PRODUCTS` | 附加类别带有“不安全或非法商品”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | 由附加类别展开，主类别另外查看 category；可选未填可导致全 FALSE。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#additional-categories-%28category_addition%29) |
+| `STATEMENT_CATEGORY_VIOLENCE` | 附加类别带有“暴力”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | 由附加类别展开，主类别另外查看 category；可选未填可导致全 FALSE。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#additional-categories-%28category_addition%29) |
+| `KEYWORD_ANIMAL_HARM` | 细分关键词带有“伤害动物”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_ADULT_SEXUAL_MATERIAL` | 细分关键词带有“成人性材料”标记。 | BOOLEAN | `FALSE` → 14,906,270 份<br>`TRUE` → 109,933 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_AGE_SPECIFIC_RESTRICTIONS_MINORS` | 细分关键词带有“针对未成年人的年龄限制”标记。 | BOOLEAN | `FALSE` → 15,016,202 份<br>`TRUE` → 1 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_AGE_SPECIFIC_RESTRICTIONS` | 细分关键词带有“年龄限制”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_BIOMETRIC_DATA_BREACH` | 细分关键词带有“生物识别数据泄露”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_CHILD_SEXUAL_ABUSE_MATERIAL` | 细分关键词带有“儿童性虐待材料”标记。 | BOOLEAN | `FALSE` → 15,015,631 份<br>`TRUE` → 572 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_CONTENT_PROMOTING_EATING_DISORDERS` | 细分关键词带有“鼓励进食障碍的内容”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_COORDINATED_HARM` | 细分关键词带有“协同伤害”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_COPYRIGHT_INFRINGEMENT` | 细分关键词带有“版权侵权”标记。 | BOOLEAN | `FALSE` → 15,016,201 份<br>`TRUE` → 2 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_DANGEROUS_TOYS` | 细分关键词带有“危险玩具”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_DATA_FALSIFICATION` | 细分关键词带有“数据伪造”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_DEFAMATION` | 细分关键词带有“诽谤”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_DESIGN_INFRINGEMENT` | 细分关键词带有“外观设计侵权”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_DISCRIMINATION` | 细分关键词带有“歧视”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_DISINFORMATION` | 细分关键词带有“虚假信息，V1 单独编码”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_FOREIGN_INFORMATION_MANIPULATION` | 细分关键词带有“外国信息操纵和干预，V1 单独编码”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_GENDER_BASED_VIOLENCE` | 细分关键词带有“基于性别的暴力”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_GEOGRAPHIC_INDICATIONS_INFRINGEMENT` | 细分关键词带有“地理标志侵权”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_GEOGRAPHICAL_REQUIREMENTS` | 细分关键词带有“地域要求”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_GOODS_SERVICES_NOT_PERMITTED` | 细分关键词带有“平台不允许提供的商品或服务”标记。 | BOOLEAN | `FALSE` → 15,016,177 份<br>`TRUE` → 26 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_GROOMING_SEXUAL_ENTICEMENT_MINORS` | 细分关键词带有“对未成年人的性诱骗”标记。 | BOOLEAN | `FALSE` → 15,016,202 份<br>`TRUE` → 1 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_HATE_SPEECH` | 细分关键词带有“仇恨言论（这里为 V1 关键词，V2 的定义有所调整）”标记。 | BOOLEAN | `FALSE` → 15,012,758 份<br>`TRUE` → 3,445 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_HUMAN_EXPLOITATION` | 细分关键词带有“对人的剥削”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_HUMAN_TRAFFICKING` | 细分关键词带有“人口贩运”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_ILLEGAL_ORGANIZATIONS` | 细分关键词带有“非法组织”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_IMAGE_BASED_SEXUAL_ABUSE` | 细分关键词带有“基于图像的性虐待，不含未成年人”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_IMPERSONATION_ACCOUNT_HIJACKING` | 细分关键词带有“冒充或账号劫持”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_INAUTHENTIC_ACCOUNTS` | 细分关键词带有“不真实账号”标记。 | BOOLEAN | `FALSE` → 15,016,175 份<br>`TRUE` → 28 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_INAUTHENTIC_LISTINGS` | 细分关键词带有“不真实商品或服务信息”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_INAUTHENTIC_USER_REVIEWS` | 细分关键词带有“不真实用户评价”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_INCITEMENT_VIOLENCE_HATRED` | 细分关键词带有“一般性暴力或仇恨号召、煽动”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_INSUFFICIENT_INFORMATION_TRADERS` | 细分关键词带有“商家信息不足，V1 编码”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_LANGUAGE_REQUIREMENTS` | 细分关键词带有“语言要求”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_MISINFORMATION` | 细分关键词带有“错误信息，V1 单独编码”标记。 | BOOLEAN | `FALSE` → 15,016,166 份<br>`TRUE` → 37 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_MISSING_PROCESSING_GROUND` | 细分关键词带有“缺少数据处理依据”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_NON_CONSENSUAL_IMAGE_SHARING` | 细分关键词带有“未经同意分享私密材料或基于图像的性虐待，不含未成年人”标记。 | BOOLEAN | `FALSE` → 15,016,196 份<br>`TRUE` → 7 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_NON_CONSENSUAL_ITEMS_DEEPFAKE` | 细分关键词带有“未经同意的深度伪造内容，V1 编码”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_NUDITY` | 细分关键词带有“裸体”标记。 | BOOLEAN | `FALSE` → 15,016,197 份<br>`TRUE` → 6 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_ONLINE_BULLYING_INTIMIDATION` | 细分关键词带有“网络欺凌或恐吓，V1 编码”标记。 | BOOLEAN | `FALSE` → 15,016,093 份<br>`TRUE` → 110 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_PATENT_INFRINGEMENT` | 细分关键词带有“专利侵权”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_PHISHING` | 细分关键词带有“网络钓鱼”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_PYRAMID_SCHEMES` | 细分关键词带有“金字塔骗局”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_REGULATED_GOODS_SERVICES` | 细分关键词带有“受监管商品或服务”标记。 | BOOLEAN | `FALSE` → 15,014,993 份<br>`TRUE` → 1,210 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_RIGHT_TO_BE_FORGOTTEN` | 细分关键词带有“被遗忘权”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_RISK_ENVIRONMENTAL_DAMAGE` | 细分关键词带有“环境损害风险”标记。 | BOOLEAN | `FALSE` → 15,016,182 份<br>`TRUE` → 21 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_RISK_PUBLIC_HEALTH` | 细分关键词带有“公共卫生风险”标记。 | BOOLEAN | `FALSE` → 15,014,082 份<br>`TRUE` → 2,121 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_SELF_MUTILATION` | 细分关键词带有“自残”标记。 | BOOLEAN | `FALSE` → 15,016,197 份<br>`TRUE` → 6 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_STALKING` | 细分关键词带有“跟踪”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_SUICIDE` | 细分关键词带有“自杀”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_TERRORIST_CONTENT` | 细分关键词带有“恐怖主义内容”标记。 | BOOLEAN | `FALSE` → 15,016,201 份<br>`TRUE` → 2 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_TRADE_SECRET_INFRINGEMENT` | 细分关键词带有“商业秘密侵权”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_TRADEMARK_INFRINGEMENT` | 细分关键词带有“商标侵权”标记。 | BOOLEAN | `FALSE` → 15,016,202 份<br>`TRUE` → 1 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_UNLAWFUL_SALE_ANIMALS` | 细分关键词带有“非法出售动物”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_UNSAFE_CHALLENGES` | 细分关键词带有“危险挑战”标记。 | BOOLEAN | `FALSE` → 15,016,203 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `KEYWORD_OTHER` | 细分关键词带有“其他关键词未涵盖事项”标记。 | BOOLEAN | `FALSE` → 14,967,432 份<br>`TRUE` → 48,771 份 | 0 | V1 多选关键词；可与其他关键词重叠，跨期参照新旧词表。 [官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29) |
+| `restriction_duration` | 根据措施生效日和首个非空结束日计算的限制天数，具体加工口径见下方详解。 | INTEGER | `空白` → 15,011,534 份<br>`0` → 2,254 份<br>`3` → 1,858 份 | 15,011,534 | 缺失保留；0 与空白分开，样本中的平均值需说明加权方法。 [官方加工说明](https://dsa.pages.code.europa.eu/transparency-database/dsa-tdb/data_sources.html#aggregated-data) |
+| `count` | 具有本行全部分组特征的 SoR 数量，用作申报量统计权重。 | BIGINT | 单行权重最小 1，最大 387,713 | 0 | 该字段本身是数量。样本中单行 count 从 1 到 387,713。 [官方加工说明](https://dsa.pages.code.europa.eu/transparency-database/dsa-tdb/data_sources.html#aggregated-data) |
+
+<a id="field-metrics"></a>
+
+#### 最常用的统计口径
+
+下面只说明公式，分母应与研究的类别、平台、日期和缺失值处理保持一致。
+
+| 研究问题 | 计算方式 | 需要交代的口径 |
+|---|---|---|
+| 某平台某月有多少申报？ | 按 platform_name 和 created_at 月份分组，SUM(count) | 这得到申报月统计。若研究措施实际生效月，改用 application_date。 |
+| 法律依据占比是多少？ | 违法依据的 count 合计 ÷ 两类有效依据的 count 合计 | 分母包含有效依据的申报。平台申报的违法依据还需区分具体法源。 |
+| 全自动决定比例是多少？ | AUTOMATED_DECISION_FULLY 的 count 合计 ÷ 自动化字段有效的 count 合计 | 部分自动与非自动分别列示；可另报缺失比例。 |
+| 有多少商品类申报？ | CONTENT_TYPE_PRODUCT 为 TRUE 的 count 合计 | 商品标签可能同时带其他类型标签。 |
+| 处理了多少版权相关内容？ | KEYWORD_COPYRIGHT_INFRINGEMENT 为 TRUE 的 count 合计 | 这是细分版权标签的申报量；主类别“知识产权”还包括其他侵权。 |
+| 涉及法国的限制有多少？ | 明确 FR、包含 FR 的国家组合及 EU/EEA 标签的展开规则后加总 | 若问题是“仅限法国”，只取对应单国范围。两个问题的分子不同。 |
+| 平均从发布到处理用了几天？ | 对有效记录计算 application_date−content_date，再以 count 加权 | 是日级时差；清理或标注异常日期，限定日期有效样本并报告覆盖率。 |
+| 平均申报延迟是多少？ | 对有效记录计算 created_at−application_date，再以 count 加权 | 月包已按天取整，适合日级延迟。 |
+
+主类别、附加类别和关键词回答不同粒度的问题。例如“知识产权侵权”是主类别，版权、商标、专利可作为具体关键词。一个宽类别的 count 与某一细分标签的 count 应分别计算。合并关键词时，在每一行计算目标标签是否至少一个为 TRUE，再对满足条件的行加总 count。[类别与关键词原文](https://transparency.dsa.ec.europa.eu/page/documentation#16.-category-%26-specification) · [日期原文](https://transparency.dsa.ec.europa.eu/page/documentation#4.1.-application-date)
+
 
 ### 逐条 Full CSV 的 38 个字段
 
@@ -188,6 +366,285 @@ connection.close()
 
 
 `uuid` 是数据库中的 SoR 标识。`platform_uid` 对应平台提供的 SoR 内部编号，API 名称为 `puid`。将 `platform_uid` 当作平台身份编号会错误拆分平台。API 还返回 `id`、`permalink`、`self` 等元数据，本次核查的 CSV 表头包含上表 38 列。[PUID 原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#platform-unique-identifier-%28puid%29) · [官方导出映射](https://github.com/digital-services-act/transparency-database/blob/main/app/Exports/StatementExportTrait.php)
+
+<a id="full-field-guide"></a>
+
+### Full CSV 每个字段的详细阅读方法
+
+下面补充各字段的业务含义、例子、分析方法及月包中的呈现方式。具体格式、长度和条件必填要求见前面的 38 字段表。明确标注“说明性示例”的文字用于解释格式，其他标注“真实例子”或“两个分片”的数值来自上方限定样本。具体枚举的英文原名及改版关系在后文完整列示。
+
+#### 详细字段 `uuid`
+
+- **业务含义**。数据库给一份 SoR 分配的标识。它用于区分说明记录，通常在逐条数据中作为去重或连接键。
+- **怎样读值**。外观通常是带连字符的 UUID，例如官网 API 返回示例中的 UUID；本仓库未将该示例当作实际研究记录。
+- **分析与月包处理**。聚合后多份 SoR 合成一行，月包中没有 uuid。核对重复或原记录时需保留并使用逐条 Full 数据；发现重复 UUID 后应比较所有字段及归档版本。
+- **格式和填写要求**。字符串；数据库生成。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#uuid)
+
+#### 详细字段 `decision_visibility`
+
+- **业务含义**。描述对某条信息可见性的处理，可以同时报告多项限制，例如降权并加标签。四类措施字段中至少要有一类。
+- **怎样读值**。两个实际分片的商品记录带有 CONTENT_DISABLED 标记，表示禁用内容访问；CONTENT_REMOVED 则是移除内容。
+- **分析与月包处理**。月包展开为 7 个 DECISION_VISIBILITY_* 布尔列。计算每种措施的份数时按各列筛选 TRUE；多措施的统计可以重叠。
+- **格式和填写要求**。多选数组；四类限制措施至少填一类。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#decision-visibility-%28decision_visibility%29)
+
+#### 详细字段 `decision_visibility_other`
+
+- **业务含义**。当预设的可见性措施无法准确描述处理时，用这个文本补充 OTHER 的含义。
+- **怎样读值**。说明性示例“仅允许原作者查看”用于展示文本形式，具体是否属于 OTHER 要看平台实际申报。
+- **分析与月包处理**。这类自由文本在 Full 中保留，Complete 月包只保留 OTHER 标记。要判断 OTHER 的实际处理方式，需要抽取原始文本编码。
+- **格式和填写要求**。文本，最多 500 字符；选择 OTHER 时必填。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#decision-visibility-other-%28decision_visibility_other%29)
+
+#### 详细字段 `end_date_visibility_restriction`
+
+- **业务含义**。描述可见性限制何时结束，与措施开始日配合界定限制期间。
+- **怎样读值**。说明性示例为开始 2024-04-01、结束 2024-04-08，日差为 7 天。
+- **分析与月包处理**。官网允许无限期限制留空。分析历史记录时同时检查是否选择了可见性限制；未选择该类措施时也可能没有结束日。月包提供加工后的 restriction_duration。
+- **格式和填写要求**。YYYY-MM-DD；不得早于 application_date。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#end-date-of-visibility-restriction-%28end_date_visibility_restriction%29)
+
+#### 详细字段 `decision_monetary`
+
+- **业务含义**。描述对款项支付、收益支付施加的暂停、终止或其他限制，所指对象是支付措施。
+- **怎样读值**。两个分片中有 SUSPENSION（192 份）及 TERMINATION（353 份），其余多数记录在该字段为空白。
+- **分析与月包处理**。月包保留这一单选字段。空白应结合其他措施字段判断，避免把每条空白记录都解释为平台确认没有任何收益影响。
+- **格式和填写要求**。单选；四类限制措施至少填一类。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#monetary-payments-suspension%2C-termination-or-other-restriction-%28decision_monetary%29)
+
+#### 详细字段 `decision_monetary_other`
+
+- **业务含义**。选择其他支付限制时，用于说明预设暂停和终止之外的具体措施。
+- **怎样读值**。说明性示例“部分收益暂缓支付”展示补充文本形式，实际内容需从 Full 数据读取。
+- **分析与月包处理**。Full 中保留文本，月包可保留 DECISION_MONETARY_OTHER 这个选项。研究特定收益限制时，需要把标记与原文对应。
+- **格式和填写要求**。文本，最多 500 字符；选择 OTHER 时必填。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#decision-monetary-other-%28decision_monetary_other%29)
+
+#### 详细字段 `end_date_monetary_restriction`
+
+- **业务含义**。支付限制的结束日，可与 application_date 计算日级支付限制时长。
+- **怎样读值**。说明性示例为暂停支付开始于 4 月 1 日、结束于 4 月 15 日。
+- **分析与月包处理**。检查 decision_monetary 是否适用并区分空白、同日结束与未来结束。月包的 restriction_duration 同时涉及其他措施结束日，需要先核对取值顺序。
+- **格式和填写要求**。YYYY-MM-DD；不得早于 application_date。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#end-date-of-monetary-restriction-%28end_date_monetary_restriction%29)
+
+#### 详细字段 `decision_provision`
+
+- **业务含义**。描述平台是否部分或全部暂停、终止向相关接收者提供服务。它与单条内容的可见性处理、账号状态分别记录。
+- **怎样读值**。实际分片包含 PARTIAL_SUSPENSION、TOTAL_SUSPENSION、PARTIAL_TERMINATION、TOTAL_TERMINATION 四种值。
+- **分析与月包处理**。先按四种值分别统计，区分部分/全部和暂停/终止。平台填报的服务范围若需具体解释，还要查看 decision_facts。
+- **格式和填写要求**。单选；四类限制措施至少填一类。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#decision-about-the-provisioning-of-the-service-%28decision_provision%29)
+
+#### 详细字段 `end_date_service_restriction`
+
+- **业务含义**。描述服务提供限制的结束日，供分析限制持续时间。
+- **怎样读值**。说明性示例为服务暂停 7 天，日期仍需以实际开始日和结束日计算。
+- **分析与月包处理**。把结束日与 decision_provision、application_date 联合检查。缺失时保留该状态，再报告可计算时长的申报覆盖率。
+- **格式和填写要求**。YYYY-MM-DD；不得早于 application_date。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#end-date-of-service-restriction-%28end_date_service_restriction%29)
+
+#### 详细字段 `decision_account`
+
+- **业务含义**。描述对账号的暂停或终止。暂停一般表示停用状态，终止表示结束账号使用资格，具体执行仍取决于平台规则。
+- **怎样读值**。两个分片中账号终止对应 44,165 份申报，账号暂停对应 22,662 份。
+- **分析与月包处理**。这里的份数是 SoR 数量。没有可跨记录识别账号的字段时，无法仅用该列得出唯一受影响账号数。
+- **格式和填写要求**。单选；四类限制措施至少填一类。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#decision-about-the-account%27s-status-%28decision_account%29)
+
+#### 详细字段 `end_date_account_restriction`
+
+- **业务含义**。描述账号限制结束时间，通常与暂停等有期限措施一起解读。
+- **怎样读值**。说明性示例为某账号从 4 月 1 日暂停至 4 月 4 日。
+- **分析与月包处理**。官网说明无限期可留空。研究时先限定账号限制适用记录，避免将全部账号结束日空白都编码为永久限制。
+- **格式和填写要求**。YYYY-MM-DD；不得早于 application_date。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#end-date-of-account-restriction-%28end_date_account_restriction%29)
+
+#### 详细字段 `account_type`
+
+- **业务含义**。表示受影响账号是商业用途还是私人用途，描述的是账号持有者性质。
+- **怎样读值**。两个分片中 BUSINESS 对应 38,168 份申报，PRIVATE 对应 864 份，空白对应 14,977,171 份。
+- **分析与月包处理**。它无法直接确定提交平台本身是电商、社交媒体或企业客户型平台。比例统计应说明是否限定在有账号类型报告的记录。
+- **格式和填写要求**。可选单选。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#account-type-%28account_type%29)
+
+#### 详细字段 `decision_ground`
+
+- **业务含义**。表示平台选用的法律或合同依据类别，是计算法律依据占比的核心字段。类别 category 另行描述问题类型。
+- **怎样读值**。真实例子的知识产权商品以 INCOMPATIBLE_CONTENT 申报，同时 incompatible_content_illegal=Yes，说明两个字段可以提供不同信息。
+- **分析与月包处理**。月包保留单选代码。研究东道国法、欧盟法或具体条款时，要进一步连接 Full 的法律或条款文本。申报依据字段反映平台的填报。
+- **格式和填写要求**。必填单选。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#decision-grounds-%28decision_ground%29)
+
+#### 详细字段 `decision_ground_reference_url`
+
+- **业务含义**。链接到平台所援引的法律或条款，使研究者能追溯依据文本。
+- **怎样读值**。官方 API 示例使用一个 URL 展示格式，实际数据可能链接到法律网页或平台规则页面。
+- **分析与月包处理**。URL 为可选项，链接内容可能在之后更新。文本分析应保存访问日、版本日期及历史页面；月包不保留逐条 URL。
+- **格式和填写要求**。可选 URL。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#decision-ground-reference-url-%28decision_ground_reference_url%29)
+
+#### 详细字段 `illegal_content_legal_ground`
+
+- **业务含义**。填写被援引的具体法律条文或法律依据。选择违法依据时需要填写。
+- **怎样读值**。说明性示例为某成员国法律名称和具体条文编号；应从原始文本识别法域、法名及条款。
+- **分析与月包处理**。适合编码欧盟法/成员国法及法律领域。平台原文的格式和语言可能不同，同名法条、缩写和笼统表述需要核对。
+- **格式和填写要求**。文本，最多 500 字符；依据为违法时必填。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#illegal-content-legal-grounds-%28illegal_content_legal_ground%29)
+
+#### 详细字段 `illegal_content_explanation`
+
+- **业务含义**。解释已填写的法律依据为何适用于该内容，补充“为什么认为违法”的推理。
+- **怎样读值**。说明性示例为平台解释商品宣传包含某类被法律禁止的陈述。
+- **分析与月包处理**。与具体法条、decision_facts 和 category 联合使用。文本属于平台自报解释，若评价法律适用是否正确，还需要独立法律判断。
+- **格式和填写要求**。文本，最多 2,000 字符；依据为违法时必填。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#illegal-content-explanation-%28illegal_content_explanation%29)
+
+#### 详细字段 `incompatible_content_ground`
+
+- **业务含义**。填写所援引的平台规则或服务条款的具体章节。它说明规则依据，而详细适用理由在 explanation 中。
+- **怎样读值**。说明性示例为“知识产权政策第 X 节”这样的规则引用。
+- **分析与月包处理**。条款可能直接重述法律，也可能制定平台特有标准。区分这两种情况需要历史条款文本，单靠 INCOMPATIBLE_CONTENT 代码无法完成。
+- **格式和填写要求**。文本，最多 500 字符；依据为违反条款时必填。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#incompatible-content-grounds-%28incompatible_content_ground%29)
+
+#### 详细字段 `incompatible_content_explanation`
+
+- **业务含义**。解释具体内容为什么与平台填写的合同或服务条款不相容。
+- **怎样读值**。说明性示例为平台说明某商品图片或描述违反其知识产权政策。
+- **分析与月包处理**。适合研究理由是否具体、模板化程度及规则执行方式。应与规则引用和事实说明分开编码，避免把规则名称当作具体理由。
+- **格式和填写要求**。文本，最多 2,000 字符；依据为违反条款时必填。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#incompatible-content-explanation-%28incompatible_content_explanation%29)
+
+#### 详细字段 `incompatible_content_illegal`
+
+- **业务含义**。在条款依据情形下，额外说明平台是否同时认为内容违法。它允许识别条款依据与违法判断的重叠。
+- **怎样读值**。两个分片中 Yes 对应 15,221 份、No 对应 147,428 份；全部记录中的空白对应 14,853,554 份，包含条件不适用的记录。
+- **分析与月包处理**。计算该字段的有效填写率时，先限定 decision_ground 为条款依据。Yes 占有效回答的比例与 Yes 占全部条款申报的比例，分母不同，应分别命名。
+- **格式和填写要求**。可选；Yes / No。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#incompatible-content-illegal-%28incompatible_content_illegal%29)
+
+#### 详细字段 `category`
+
+- **业务含义**。平台为一份 SoR 选择的一个主类别，提供可比较的较粗内容领域。
+- **怎样读值**。真实例子使用 INTELLECTUAL_PROPERTY_INFRINGEMENTS，表示知识产权领域。
+- **分析与月包处理**。知识产权下还可能区分版权、商标、专利等关键词。分析应保存原始版本，按后文官方新旧表处理 2025-07-01 前后的代码。
+- **格式和填写要求**。必填单选。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-%28category%29)
+
+#### 详细字段 `category_addition`
+
+- **业务含义**。一份 SoR 可以同时涉及其他内容领域，本字段以数组记录附加类别。它是主类别之外的补充标签。
+- **怎样读值**。说明性示例为主类别“诈骗”，附加类别包含“数据保护与隐私违规”。
+- **分析与月包处理**。月包将其展开为 STATEMENT_CATEGORY_*。没有附加标记时，主类别仍可以有效；按主要问题分组优先读取 category。
+- **格式和填写要求**。可选数组。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#additional-categories-%28category_addition%29)
+
+#### 详细字段 `category_specification`
+
+- **业务含义**。用更细的关键词描述问题，可同时有多个标签。关键词应在对应时期的官方词表中解释。
+- **怎样读值**。例如知识产权下的 COPYRIGHT_INFRINGEMENT、TRADEMARK_INFRINGEMENT、PATENT_INFRINGEMENT 分别描述版权、商标、专利侵权。
+- **分析与月包处理**。月包展开为 KEYWORD_*。原字段可选，标签全 FALSE 时需要保留“未有细分报告”的可能性；合并同类关键词时按每行逻辑 OR 处理。
+- **格式和填写要求**。可选数组。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#category-specification-%28category_specification%29)
+
+#### 详细字段 `category_specification_other`
+
+- **业务含义**。在关键词选择 OTHER 时，补充未被预设词表覆盖的事项。
+- **怎样读值**。说明性示例为平台填写某项特有规则所涉及的问题。
+- **分析与月包处理**。月包中的 KEYWORD_OTHER 仅表示其他标签，自由文本需在 Full 中查看。文本编码时保留原始值、归类规则及无法归类的情况。
+- **格式和填写要求**。可选文本，最多 500 字符；对应 KEYWORD_OTHER。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#other-keyword-%28category_specification_other%29)
+
+#### 详细字段 `content_type`
+
+- **业务含义**。说明受处理信息以什么形式存在，可多选。平台的行业类型和具体内容形式是不同维度。
+- **怎样读值**。真实例子带有 PRODUCT 标签；一个含视频和文字的帖子也可能同时带 VIDEO 与 TEXT。
+- **分析与月包处理**。API 有 8 个预设选项，月包另有链接、账号、广告、贴纸、话题标签归一化列。计算各类型占比时允许重叠，或自行明确互斥分类规则。
+- **格式和填写要求**。必填多选数组。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#content-type-%28content_type%29)
+
+#### 详细字段 `content_type_other`
+
+- **业务含义**。当受处理内容无法由预设的 8 类准确描述时，在这里说明其他类型。
+- **怎样读值**。预处理将一些反复出现的其他类型归为 ACCOUNT、LINK、AD、STICKER、HASHTAG 等。
+- **分析与月包处理**。实际月包提供相应归一化标记。若要判断同义写法、归一化遗漏或新的内容类型，需要查 Full 的原始文本及处理规则。
+- **格式和填写要求**。文本，最多 500 字符；选择 CONTENT_TYPE_OTHER 时必填。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#content-type-other-%28content_type_other%29)
+
+#### 详细字段 `content_language`
+
+- **业务含义**。描述受处理信息的语言，使用 ISO 639-1 代码。它是内容属性。
+- **怎样读值**。EN 表示英语、DE 表示德语、EL 表示希腊语；国家代码 GR 则代表希腊。
+- **分析与月包处理**。语言不能直接确定作者所在国、用户国籍或限制适用地区。只对已报告语言的记录计算分布时，应一并报告未填比例。
+- **格式和填写要求**。可选；大写 ISO 639-1 两字母代码。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#content-language-%28content_language%29)
+
+#### 详细字段 `content_date`
+
+- **业务含义**。内容在平台上传、发布或开始被托管的日期。对于账号相关信息，需核对平台具体填报方式。
+- **怎样读值**。两个分片中最早值为 2000-01-01，最晚为 2024-04-30。最早值碰到 API 允许的下界，需核对该平台是否把它用于特殊填报。
+- **分析与月包处理**。老内容可以在之后被处理，因此内容日期早于申报月本身可以合理。计算处理时差前应检查异常值、极端值及日期含义。
+- **格式和填写要求**。必填日期 YYYY-MM-DD；不早于 2000-01-01。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#content-date-%28content_date%29)
+
+#### 详细字段 `content_id_ean`
+
+- **业务含义**。已有商品分类体系中的 EAN-13 商品编号。提交 API 使用 content_id 对象，CSV 将其中的 EAN-13 展成一列。
+- **怎样读值**。官网示例 0123456789123 展示 13 位标识符。将它转为整数可能丢失前导零。
+- **分析与月包处理**。按字符串保存，检查长度与有效性后可尝试连接商品或监管信息。该列为可选，在所核查的 Complete 月包布局中没有保留。
+- **格式和填写要求**。可选商品标识；API 中为 content_id 对象。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#content-identifier-%28content_id%29)
+
+#### 详细字段 `territorial_scope`
+
+- **业务含义**。记录这项限制在哪些 EU/EEA 地区适用，可为一个国家、多个国家或全 EU/EEA。
+- **怎样读值**。FR 表示法国，AT_FR_ES 表示包含奥地利、法国和西班牙的组合；EU、EEA、EEA_no_IS 是预处理标签。
+- **分析与月包处理**。这个字段描述措施范围。计算“涉及法国”和“仅限法国”需要不同规则；EU/EEA 展开到国家后，一份申报可能同时计入多个国家。
+- **格式和填写要求**。必填数组；30 个 EU/EEA 国家代码可组合。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#territorial-scope-%28territorial_scope%29)
+
+#### 详细字段 `application_date`
+
+- **业务含义**。平台报告的限制措施开始生效日期，是研究处置发生时间的基础。
+- **怎样读值**。真实例子为 2024-04-25 生效、2024-04-27 入库，相隔两天。两个分片里的 application_date 最早可到 2023-10-03。
+- **分析与月包处理**。按处置月统计时使用这个字段；按数据库接收月统计时使用 created_at。日期字段已被预处理到日级，需保留这一精度。
+- **格式和填写要求**。日期 YYYY-MM-DD；不早于 2020-01-01。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#application-date-%28application_date%29)
+
+#### 详细字段 `decision_facts`
+
+- **业务含义**。描述作出决定所依据的具体事实和情况，为规则引用与适用解释提供事实背景。
+- **怎样读值**。说明性示例为“该商品页面使用了权利人的商标和图片”等事实描述，真实文本以平台填报为准。
+- **分析与月包处理**。用于研究说明是否具体、是否包含可识别事实及模板化程度。与法律结论、条款章节分开编码，原始文本需从 Full 读取。
+- **格式和填写要求**。必填文本，最多 5,000 字符。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#facts-and-circumstances-relied-on-in-taking-the-decision-%28decision_facts%29)
+
+#### 详细字段 `source_type`
+
+- **业务含义**。记录平台从何种线索启动调查或处理。它描述程序来源，自动化字段另行描述所使用的手段。
+- **怎样读值**。真实例子同时有 SOURCE_ARTICLE_16 和 automated_detection=Yes，两者分别保留。
+- **分析与月包处理**。SOURCE_VOLUNTARY 为主动处理，Article 16 通知、可信举报者和其他通知分别统计。计算通知份额前先明确是否将可信举报者纳入通知合计。
+- **格式和填写要求**。必填单选。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#information-source-%28source_type%29)
+
+#### 详细字段 `source_identity`
+
+- **业务含义**。在需要时进一步描述通知或线索提供者。平台主动处理时，官网说明不采用这个字段。
+- **怎样读值**。说明性示例为某个组织型通知者的名称或身份描述，需遵守数据库关于个人数据的要求。
+- **分析与月包处理**。可用于细分机构来源；同一组织可能有不同写法，需规范化。月包只保留来源类型，逐条身份文本在 Full 中读取。
+- **格式和填写要求**。可选文本，最多 500 字符。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#source-identity-%28source_identity%29)
+
+#### 详细字段 `automated_detection`
+
+- **业务含义**。表示在识别具体内容时是否使用了自动化手段。判断阶段的人员参与由 automated_decision 单独记录。
+- **怎样读值**。实际 Parquet 值为字符串 Yes / No；某些 CSV 软件可能把它识别成布尔值。
+- **分析与月包处理**。统计自动发现比例时统一类型，按 count 加权，并交代缺失值分母。自动发现并不直接确定决定是否经过人工参与。
+- **格式和填写要求**。必填；Yes / No。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#automated-detection-%28automated_detection%29)
+
+#### 详细字段 `automated_decision`
+
+- **业务含义**。表示发现内容之后，作出相关违规决定的过程是否使用自动化。
+- **怎样读值**。FULLY 为整个决定过程没有人工干预；PARTIALLY 为同时涉及自动化和人工；NOT_AUTOMATED 为决定过程未使用自动化。
+- **分析与月包处理**。可以分别研究“任何自动化”和“全自动”比例，需明确 PARTIALLY 放在哪组。与自动发现交叉统计可描述流程组合。
+- **格式和填写要求**。必填单选。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#automated-decision-%28automated_decision%29)
+
+#### 详细字段 `platform_name`
+
+- **业务含义**。数据库输出的提交平台公开名称，是平台层面汇总时常用的标识。
+- **怎样读值**。两个分片共同包含 Amazon、Google Shopping、TikTok 等 15 个名称。
+- **分析与月包处理**。跨月份检查改名、拼写变化和拆分合并；外部母公司数据需另建映射。同一母公司旗下的平台可以分别申报。
+- **格式和填写要求**。数据库输出的字符串。[API 返回说明](https://transparency.dsa.ec.europa.eu/page/api-documentation#the-response) · [官方导出代码](https://github.com/digital-services-act/transparency-database/blob/main/app/Exports/StatementExportTrait.php)
+
+#### 详细字段 `platform_uid`
+
+- **业务含义**。CSV 中对应 API puid，是提交平台为这一份 SoR 指定的内部编号，其唯一性范围在平台内。
+- **怎样读值**。官方导出代码将 platform_uid 这一表头映射到每份 statement 的 puid。
+- **分析与月包处理**。逐条研究可结合 platform_name 与 platform_uid 识别平台内部的说明记录。把该值当作固定平台编号会将同一平台拆成大量对象。
+- **格式和填写要求**。CSV 导出字符串；对应 API 的 puid。[官网原文](https://transparency.dsa.ec.europa.eu/page/api-documentation#platform-unique-identifier-%28puid%29)
+
+#### 详细字段 `created_at`
+
+- **业务含义**。SoR 在 DSA 数据库中创建的时间。月包按这个字段的月份打包，并将日期时间取整到天。
+- **怎样读值**。真实例子 4 月 25 日生效、4 月 27 日入库，位于 4 月的申报月包。
+- **分析与月包处理**。按申报月统计时使用本字段。研究处理速度时另用 application_date 和 content_date。跨月延迟会让申报月与处置月不同。
+- **格式和填写要求**。数据库输出的日期时间。[API 返回说明](https://transparency.dsa.ec.europa.eu/page/api-documentation#the-response) · [官方导出代码](https://github.com/digital-services-act/transparency-database/blob/main/app/Exports/StatementExportTrait.php)
+
+#### 月包加工字段 `count` 和 `restriction_duration`
+
+`count` 是组内 SoR 份数。将两个分片上下追加后，汇总行数为 338,393，申报份数为 15,016,203。比如某组 count=197，计算该组对总体的贡献时应使用 197。count 的大小受分组维度粗细影响，一行的权重不能解释成某平台所有处理行为的总量。[官方汇总原理](https://dsa.pages.code.europa.eu/transparency-database/dsa-tdb/data_sources.html#aggregated-data)
+
+`restriction_duration` 根据 application_date 与按既定顺序选出的结束日期计算，单位为天。它与“发布到处置的时差”“处置到申报的延迟”是三个不同指标。两个分片中，该列空白对应 15,011,534 份申报，非空对应 4,669 份；其中 0 天对应 2,254 份、3 天对应 1,858 份。先限定具体措施，再报告可计算时长的覆盖率。官方同页对汇总统计同时出现 average 和 median 的说法，这一歧义需通过所用版本的 ETL 和配置进一步核对。[官方时长计算说明](https://dsa.pages.code.europa.eu/transparency-database/dsa-tdb/data_sources.html#aggregated-data)
+
 
 ### 固定选项字段的全部取值
 
